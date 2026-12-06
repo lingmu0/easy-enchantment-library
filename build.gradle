@@ -61,3 +61,10 @@ tasks.register('batchTest', JavaExec) {
     mainClass = 'net.xuwu.enchantmentlibrary.storage.EnchantmentBatchTest'
 }
 tasks.named('check') { dependsOn 'batchTest' }
+
+tasks.register('feePaymentTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.xuwu.enchantmentlibrary.menu.FeePaymentTest'
+}
+tasks.named('check') { dependsOn 'feePaymentTest' }

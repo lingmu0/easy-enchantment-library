@@ -69,7 +69,7 @@ public final class LibraryNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("2");
+        var registrar = event.registrar("3");
         registrar.playToServer(Action.TYPE, Action.CODEC, (payload, context) -> {
             if (context.player().containerMenu instanceof LibraryMenu menu && menu.containerId == payload.containerId()) {
                 menu.perform(payload.action(), payload.levels());

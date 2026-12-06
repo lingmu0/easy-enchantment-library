@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.xuwu.enchantmentlibrary.EnchantmentLibrary;
 import net.xuwu.enchantmentlibrary.block.LibraryBlockEntity;
+import net.xuwu.enchantmentlibrary.config.LibraryFeesConfig;
 import net.xuwu.enchantmentlibrary.network.LibraryNetwork;
 import net.xuwu.enchantmentlibrary.storage.EnchantmentLedger;
 import net.xuwu.enchantmentlibrary.storage.EnchantmentBatch;
@@ -103,7 +105,19 @@ public final class LibraryMenu extends AbstractContainerMenu {
     }
 
     public void perform(int action, Map<ResourceLocation, Integer> levels) {
-        if (library == null || player.isSpectator() || !stillValid(player)) return;
+        if (library == null || !(player instanceof ServerPlayer serverPlayer) || player.isSpectator() || !stillValid(player)) return;
+        if (action != LibraryNetwork.STORE && action != LibraryNetwork.WITHDRAW && action != LibraryNetwork.ENCHANT) return;
+        LibraryFee fee = LibraryFeesConfig.feeFor(action);
+        Item feeItem = fee.resolveItem();
+        if (fee.itemCount() > 0 && feeItem == Items.AIR) {
+            reportFailure(fee.description(feeItem));
+            return;
+        }
+        var payment = fee.plan(serverPlayer, feeItem);
+        if (payment.isEmpty()) {
+            reportFailure(Component.translatable("message.enchantment_library.fee_unaffordable", fee.description(feeItem)));
+            return;
+        }
         boolean success = switch (action) {
             case LibraryNetwork.STORE -> deposit();
             case LibraryNetwork.WITHDRAW -> applyBatch(levels, true);
@@ -111,11 +125,16 @@ public final class LibraryMenu extends AbstractContainerMenu {
             default -> false;
         };
         if (success) {
+            fee.charge(serverPlayer, payment.orElseThrow());
             library.setChanged();
             broadcastChanges();
             player.level().playSound(null, library.getBlockPos(), net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE,
                     net.minecraft.sounds.SoundSource.BLOCKS, 0.5F, 1.0F);
-        } else player.displayClientMessage(Component.translatable("message.enchantment_library.failed"), true);
+        } else reportFailure(Component.translatable("message.enchantment_library.failed"));
+    }
+
+    private void reportFailure(Component message) {
+        player.displayClientMessage(message, true);
     }
 
     private boolean canOutput(ItemStack result) {

@@ -49,6 +49,13 @@ write('data/enchantment_library/advancement/recipes/enchantment_library.json', {
 })
 
 translations = {
+    'gui.enchantment_library.fee_item': ('%s × %s', '%s 个%s'),
+    'gui.enchantment_library.fee_levels': ('%s XP level(s)', '%s 级经验'),
+    'gui.enchantment_library.fee_total': ('Extra cost per operation: %s', '每次操作的额外消耗：%s'),
+    'gui.enchantment_library.fee_none': ('No extra cost', '无额外消耗'),
+    'gui.enchantment_library.fee_creative': ('Extra cost waived in Creative mode', '创造模式免除额外消耗'),
+    'message.enchantment_library.fee_invalid': ('Invalid library fee item: %s. Ask the server owner to check the config.', '图书馆的费用物品 ID 无效：%s。请联系服主检查配置。'),
+    'message.enchantment_library.fee_unaffordable': ('You cannot afford this operation. %s', '物品或经验不足。%s'),
     'block.enchantment_library.enchantment_library': ('Easy Enchantment Library', '附魔图书馆'),
     'tooltip.enchantment_library.library': ('Stores enchantments; keeps its contents when broken.', '存储附魔；拆除后保留内部库存。'),
     'tooltip.enchantment_library.stored': ('Stored enchantment types: %s', '已存储 %s 种附魔'),
