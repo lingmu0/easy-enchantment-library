@@ -13,7 +13,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -22,6 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.xuwu.enchantmentlibrary.block.LibraryBlock;
 import net.xuwu.enchantmentlibrary.block.LibraryBlockEntity;
+import net.xuwu.enchantmentlibrary.config.LibraryFeesConfig;
 import net.xuwu.enchantmentlibrary.menu.LibraryMenu;
 import net.xuwu.enchantmentlibrary.network.LibraryNetwork;
 import net.xuwu.enchantmentlibrary.storage.LibraryContents;
@@ -48,7 +51,8 @@ public final class EnchantmentLibrary {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<LibraryContents>> CONTENTS =
             COMPONENTS.register("stored_enchantments", () -> DataComponentType.<LibraryContents>builder().persistent(LibraryContents.CODEC).build());
 
-    public EnchantmentLibrary(IEventBus bus) {
+    public EnchantmentLibrary(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, LibraryFeesConfig.SPEC, LibraryFeesConfig.FILE_NAME);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);

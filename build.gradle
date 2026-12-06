@@ -63,3 +63,10 @@ tasks.named('check') { dependsOn 'batchTest' }
 
 // The headless test suites above are executable mains, not JUnit tests.
 tasks.named('test', Test) { failOnNoDiscoveredTests = false }
+
+tasks.register('feePaymentTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.xuwu.enchantmentlibrary.menu.FeePaymentTest'
+}
+tasks.named('check') { dependsOn 'feePaymentTest' }

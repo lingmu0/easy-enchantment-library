@@ -14,7 +14,7 @@ A searchable enchantment library with a vanilla-style interface. Store enchantme
 | 1.21.1 | NeoForge 21.1.233+ | 21 | [mc-1.21.1](https://github.com/lingmu0/easy-enchantment-library/tree/mc-1.21.1) |
 | 26.1.2 | NeoForge 26.1.2.107+ | 25 | [mc-26.1.2](https://github.com/lingmu0/easy-enchantment-library/tree/mc-26.1.2) |
 
-Install the matching JAR in `mods` on both the client and server. Just Enough Characters (JECh) is optional and only needed on the client for pinyin search. There are no other required mod dependencies. Replace an older JAR when updating; the mod ID remains `enchantment_library`.
+Install the matching JAR in `mods` on both the client and server. Version 1.2.0 requires both sides to update together so that players see the configured fees. Just Enough Characters (JECh) is optional and only needed on the client for pinyin search. There are no other required mod dependencies. Replace an older JAR when updating; the mod ID remains `enchantment_library`.
 
 ## Using the library
 
@@ -40,6 +40,29 @@ Each row has its own slider and checkbox. Dragging a slider selects the row; arr
 
 The screenshot shows Minecraft 1.21.1. All versions use the same interface layout.
 
+## Configuring operation fees
+
+After opening a world once, stop the server or exit the world and edit `enchantment_library-server.toml`. On Forge 1.20.1 it is in the world's `serverconfig` folder. On NeoForge, look in the instance's `config` folder, or in the world's `serverconfig` folder if you added a per-world override. Reopen the world or restart the server to load the changes.
+
+```toml
+[store]
+item = "minecraft:lapis_lazuli"
+itemCount = 2
+experienceLevels = 0
+
+[withdraw]
+item = "minecraft:lapis_lazuli"
+itemCount = 0
+experienceLevels = 1
+
+[enchant]
+item = "minecraft:lapis_lazuli"
+itemCount = 3
+experienceLevels = 2
+```
+
+This example charges only items to store, only experience levels to withdraw, and both to enchant. Set both numbers to zero for no extra charge (the default). Fees are per successful operation, even with multiple selected enchantments. Items come from the main inventory and hotbar. Creative players are exempt from extra fees. An unknown item ID with a nonzero count blocks the operation. The normal enchantment point and plain book costs still apply. Hover an action button to see its extra fee.
+
 ## Pinyin search
 
 With the matching **Just Enough Characters (JECh)** version installed, search calls its `Match.contains(String, CharSequence)` API and follows JECh's pinyin, initials, double-pinyin and fuzzy settings. Without JECh, localized names and registry-ID searches work normally.
@@ -64,6 +87,8 @@ Build output is in `build/libs`. Install the main JAR; `-sources.jar` is for dev
 I 级为 1 点，每升一级点数翻倍；高等级可拆成低等级，低等级可合成高等级。最高等级读取运行时附魔 API，兼容通过该 API 修改上限的模组；应用装备时仍检查适用范围和附魔互斥。安装对应版本的 JECh 后支持拼音搜索。拆除图书馆保留全部储量及槽位物品。
 
 客户端和服务端均需安装对应版本，JECh 仅客户端可选。构建与自动检查已通过；界面、多人与拼音兼容仍待实机验证。
+
+配置文件为 `enchantment_library-server.toml`。`[store]`、`[withdraw]`、`[enchant]` 分别对应存入、取书和装备附魔。`item` 填物品 ID，`itemCount` 和 `experienceLevels` 分别设置物品数量和经验等级，填 0 可关闭该项。费用按成功次数收取，批量操作只收一次。配置修改后重新进世界或重启服务器。
 
 ## License and artwork
 

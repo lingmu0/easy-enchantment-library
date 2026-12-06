@@ -1,4 +1,11 @@
 {
+  "gui.enchantment_library.fee_item": "%s 个%s",
+  "gui.enchantment_library.fee_levels": "%s 级经验",
+  "gui.enchantment_library.fee_total": "每次操作的额外消耗：%s",
+  "gui.enchantment_library.fee_none": "无额外消耗",
+  "gui.enchantment_library.fee_creative": "创造模式免除额外消耗",
+  "message.enchantment_library.fee_invalid": "图书馆的费用物品 ID 无效：%s。请联系服主检查配置。",
+  "message.enchantment_library.fee_unaffordable": "物品或经验不足。%s",
   "block.enchantment_library.enchantment_library": "附魔图书馆",
   "tooltip.enchantment_library.library": "存储附魔；拆除后保留内部库存。",
   "tooltip.enchantment_library.stored": "已存储 %s 种附魔",
