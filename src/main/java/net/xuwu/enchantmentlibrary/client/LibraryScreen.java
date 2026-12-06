@@ -29,6 +29,7 @@ import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.xuwu.enchantmentlibrary.config.LibraryFeesConfig;
 import net.xuwu.enchantmentlibrary.menu.LibraryMenu;
 import net.xuwu.enchantmentlibrary.network.LibraryNetwork;
 import net.xuwu.enchantmentlibrary.storage.EnchantmentBatch;
@@ -47,6 +48,7 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     private final Map<ResourceLocation, ItemStack> icons = new HashMap<>();
     private EditBox search;
     private Button store, withdraw, enchant, clear;
+    private final Map<Button, Component> actionTooltips = new HashMap<>();
     private List<LibraryNetwork.Entry> visible = List.of();
     private int scroll, lastRevision = -1;
     private boolean draggingScrollbar;
@@ -62,6 +64,7 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     protected void init() {
         String previousSearch = search == null ? "" : search.getValue();
         super.init();
+        actionTooltips.clear();
         rowWidgets.clear();
         checkboxes.clear();
         sliders.clear();
@@ -72,17 +75,34 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         search.setTooltip(Tooltip.create(tr(PinyinSearch.available() ? "pinyin_enabled" : "pinyin_optional")));
         addRenderableWidget(search);
         store = button("store", 42, 40, 72, () -> send(LibraryNetwork.STORE));
-        store.setTooltip(Tooltip.create(tr("store_help")));
         enchant = button("enchant", 42, 81, 72, () -> send(LibraryNetwork.ENCHANT));
-        enchant.setTooltip(Tooltip.create(tr("enchant_help")));
         withdraw = button("withdraw", 42, 120, 72, () -> send(LibraryNetwork.WITHDRAW));
-        withdraw.setTooltip(Tooltip.create(tr("withdraw_help")));
         clear = addRenderableWidget(Button.builder(tr("clear_selection"), b -> {
             checked.clear();
             rebuildRows();
         }).bounds(leftPos + 284, topPos + 5, 44, 16).build());
+        updateActionTooltips();
         search.setResponder(value -> { scroll = 0; refresh(); });
         refresh();
+    }
+
+    private void updateActionTooltips() {
+        updateActionTooltip(store, "store_help", LibraryNetwork.STORE);
+        updateActionTooltip(withdraw, "withdraw_help", LibraryNetwork.WITHDRAW);
+        updateActionTooltip(enchant, "enchant_help", LibraryNetwork.ENCHANT);
+    }
+
+    private void updateActionTooltip(Button button, String help, int action) {
+        var fee = LibraryFeesConfig.feeFor(action);
+        var item = fee.resolveItem();
+        boolean creative = minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild;
+        Component description = creative && (fee.itemCount() == 0 || item != Items.AIR)
+                ? tr("fee_creative") : fee.description(item);
+        Component tooltip = tr(help).append("\n").append(description);
+        if (!tooltip.equals(actionTooltips.get(button))) {
+            actionTooltips.put(button, tooltip);
+            button.setTooltip(Tooltip.create(tooltip));
+        }
     }
 
     private Button button(String key, int x, int y, int width, Runnable action) {
@@ -173,6 +193,7 @@ public final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
 
     @Override protected void containerTick() {
         super.containerTick();
+        updateActionTooltips();
         if (lastRevision != menu.viewRevision()) refresh();
     }
 

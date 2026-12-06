@@ -24,7 +24,7 @@ import net.xuwu.enchantmentlibrary.storage.EnchantmentLedger;
 
 public final class LibraryNetwork {
     public static final int STORE = 0, WITHDRAW = 1, ENCHANT = 2;
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(EnchantmentLibrary.id("library"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     public record Entry(ResourceLocation id, BigInteger points, int maxLevel) {}

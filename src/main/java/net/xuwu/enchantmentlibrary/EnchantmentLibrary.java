@@ -14,12 +14,15 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import net.xuwu.enchantmentlibrary.block.LibraryBlock;
 import net.xuwu.enchantmentlibrary.block.LibraryBlockEntity;
+import net.xuwu.enchantmentlibrary.config.LibraryFeesConfig;
 import net.xuwu.enchantmentlibrary.menu.LibraryMenu;
 import net.xuwu.enchantmentlibrary.network.LibraryNetwork;
 import org.slf4j.Logger;
@@ -42,6 +45,7 @@ public final class EnchantmentLibrary {
             () -> IForgeMenuType.create(LibraryMenu::new));
 
     public EnchantmentLibrary() {
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, LibraryFeesConfig.SPEC, LibraryFeesConfig.FILE_NAME);
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus);
         ITEMS.register(bus);

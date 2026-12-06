@@ -45,3 +45,10 @@ tasks.named('processResources', ProcessResources) {
     }
     tasks.named('check') { dependsOn name }
 }
+
+tasks.register('feePaymentTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.xuwu.enchantmentlibrary.menu.FeePaymentTest'
+}
+tasks.named('check') { dependsOn 'feePaymentTest' }
