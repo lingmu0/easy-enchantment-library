@@ -2,8 +2,10 @@ package net.xuwu.enchantmentlibrary.menu;
 
 import java.math.BigInteger;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -72,6 +74,38 @@ public final class LibraryMenu extends AbstractContainerMenu {
 
     public static boolean acceptsTarget(ItemStack stack) {
         return stack.is(Items.BOOK) || (!stack.is(Items.ENCHANTED_BOOK) && stack.getMaxStackSize() == 1);
+    }
+
+    public static boolean isEquipmentTarget(ItemStack stack) {
+        return !stack.isEmpty() && !stack.is(Items.BOOK) && !stack.is(Items.ENCHANTED_BOOK);
+    }
+
+    public boolean hasEquipmentTarget() {
+        return isEquipmentTarget(container.getItem(TARGET));
+    }
+
+    public boolean supportsTarget(ResourceLocation id) {
+        ItemStack target = container.getItem(TARGET);
+        if (!isEquipmentTarget(target)) return true;
+        Enchantment enchantment = enchantment(id);
+        return enchantment != null && enchantment.canEnchant(target);
+    }
+
+    public boolean areCompatible(ResourceLocation first, ResourceLocation second) {
+        if (first.equals(second)) return true;
+        Enchantment a = enchantment(first), b = enchantment(second);
+        return a != null && b != null && a.isCompatibleWith(b);
+    }
+
+    public Set<ResourceLocation> targetEnchantments() {
+        ItemStack target = container.getItem(TARGET);
+        if (!isEquipmentTarget(target)) return Set.of();
+        Set<ResourceLocation> result = new LinkedHashSet<>();
+        for (Enchantment enchantment : EnchantmentHelper.getEnchantments(target).keySet()) {
+            ResourceLocation id = ForgeRegistries.ENCHANTMENTS.getKey(enchantment);
+            if (id != null) result.add(id);
+        }
+        return result;
     }
     public static boolean hasEnchantments(ItemStack stack) {
         CompoundTag tag = stack.getTag();
@@ -221,11 +255,7 @@ public final class LibraryMenu extends AbstractContainerMenu {
         var planned = EnchantmentBatch.plan(levels, existing, id -> {
             Enchantment enchantment = enchantment(id);
             return enchantment == null ? null : new EnchantmentBatch.LevelRange(enchantment.getMinLevel(), enchantment.getMaxLevel());
-        }, id -> book || enchantment(id).canEnchant(target), (first, second) -> {
-            if (book) return true;
-            Enchantment a = enchantment(first), b = enchantment(second);
-            return a != null && b != null && a.isCompatibleWith(b);
-        });
+        }, id -> book || enchantment(id).canEnchant(target), (first, second) -> book || areCompatible(first, second));
         if (planned.isEmpty()) return null;
         Map<ResourceLocation, BigInteger> costs = planned.get();
         if (costs.entrySet().stream().anyMatch(entry -> points(entry.getKey()).compareTo(entry.getValue()) < 0)) return null;
