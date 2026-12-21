@@ -78,6 +78,8 @@ translations = {
     'gui.enchantment_library.cost': ('Point cost: %s', '消耗点数：%s'),
     'gui.enchantment_library.empty': ('No stored enchantments', '尚未存储附魔'),
     'gui.enchantment_library.no_results': ('No matching enchantments', '没有匹配的附魔'),
+    'gui.enchantment_library.no_compatible': ('No compatible enchantments', '没有适用于当前装备的附魔'),
+    'gui.enchantment_library.conflict_help': ('Conflicts with: %s', '与以下附魔冲突：%s'),
     'gui.enchantment_library.store_help': ('Extract all enchantments, including curses. The clean item is returned in the output slot.', '提取全部附魔（包括诅咒），无附魔的物品返还至输出槽。'),
     'gui.enchantment_library.enchant_help': ('Apply all checked enchantments at their individual slider levels. Conflicts or insufficient points cancel the entire operation; upgrades charge only the difference.', '将全部勾选附魔按各自滑条等级一次附到装备上；冲突或任一储量不足时整次取消，升级只扣差额。'),
     'gui.enchantment_library.withdraw_help': ('Put ordinary books in the middle slot. All checked enchantments are written to one book, consuming one ordinary book and their point costs.', '中间槽放空白书，全部勾选的附魔按各自等级写入同一本附魔书；消耗一本空白书和对应点数。'),

@@ -28,7 +28,7 @@ Obsidian    Obsidian         Obsidian
 
 - **Store:** Put an enchanted book or equipment in the top slot and click Store. Its stored enchantments, including curses, become library points. The output returns a plain book or the equipment with its enchantments removed, preserving durability, names and other item data.
 - **Take books:** Put a plain book in the middle slot. Select one or more enchantments, set each row's level slider, then click Take book. All selected enchantments go into one book.
-- **Enchant equipment:** Put equipment in the middle slot, select enchantments and levels, then click Apply all. Suitability, compatibility and available points are checked for the whole selection before anything is consumed. Successful equipment stays in the middle slot. Upgrades charge only the point difference; unchanged levels are free.
+- **Enchant equipment:** Put equipment in the middle slot, select enchantments and levels, then click Apply all. By default, the list filters to enchantments compatible with that item and greys out entries that conflict with already selected or existing enchantments. Suitability, compatibility and available points are checked for the whole selection before anything is consumed. Successful equipment stays in the middle slot. Upgrades charge only the point difference; unchanged levels are free.
 - **Split and combine:** Level I costs 1 point, II costs 2, III costs 4, IV costs 8 and V costs 16. A level V book can become sixteen level I books, and sixteen level I books can become a level V book. There is no level-unlock requirement.
 - **Dynamic levels:** The library reads each enchantment's runtime `getMaxLevel()` rather than a hardcoded vanilla level table. Mods that change those limits through the game's enchantment API are respected. Equipment suitability and mutually exclusive enchantments still follow the game and loader APIs.
 - **Search and select:** Search localized names or registry IDs using multiple terms. Selections and slider levels survive filtering and scrolling. Hover the selected count to inspect hidden selections, or use Clear to deselect everything.
@@ -59,9 +59,18 @@ experienceLevels = 1
 item = "minecraft:lapis_lazuli"
 itemCount = 3
 experienceLevels = 2
+
+[filter]
+filter_by_target_item = true
+conflicting_enchantments = "GREY_OUT"
 ```
 
 This example charges only items to store, only experience levels to withdraw, and both to enchant. Set both numbers to zero for no extra charge (the default). Fees are per successful operation, even with multiple selected enchantments. Items come from the main inventory and hotbar. Creative players are exempt from extra fees. An unknown item ID with a nonzero count blocks the operation. The normal enchantment point and plain book costs still apply. Hover an action button to see its extra fee.
+
+Under `[filter]`:
+
+- `filter_by_target_item` (default `true`): When equipment or a tool is placed in the target slot, show only enchantments that can be applied to it (`Enchantment#canEnchant` / `supported_items`). Plain books and empty slots always show all stored enchantments. Set to `false` to always show the full list.
+- `conflicting_enchantments` (default `"GREY_OUT"`): Controls enchantments that conflict with already selected enchantments or enchantments already on the target equipment. Options are `"NONE"`, `"GREY_OUT"` (dim and disable conflicting rows with conflict tooltips), or `"HIDE"`.
 
 ## Pinyin search
 
@@ -88,7 +97,7 @@ I 级为 1 点，每升一级点数翻倍；高等级可拆成低等级，低等
 
 客户端和服务端均需安装对应版本，JECh 仅客户端可选。构建与自动检查已通过；界面、多人与拼音兼容仍待实机验证。
 
-配置文件为 `enchantment_library-server.toml`。`[store]`、`[withdraw]`、`[enchant]` 分别对应存入、取书和装备附魔。`item` 填物品 ID，`itemCount` 和 `experienceLevels` 分别设置物品数量和经验等级，填 0 可关闭该项。费用按成功次数收取，批量操作只收一次。配置修改后重新进世界或重启服务器。
+配置文件为 `enchantment_library-server.toml`。`[store]`、`[withdraw]`、`[enchant]` 分别对应存入、取书和装备附魔。`item` 填物品 ID，`itemCount` 和 `experienceLevels` 分别设置物品数量和经验等级，填 0 可关闭该项。费用按成功次数收取，批量操作只收一次。`[filter]` 中的 `filter_by_target_item`（默认 `true`）在目标槽放入装备时仅显示兼容附魔，`conflicting_enchantments`（默认 `"GREY_OUT"`，可选 `"NONE"`、`"GREY_OUT"`、`"HIDE"`）控制与已选或装备已有附魔冲突的条目显示方式。配置修改后重新进世界或重启服务器。
 
 ## License and artwork
 

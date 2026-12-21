@@ -1,6 +1,7 @@
 package net.xuwu.enchantmentlibrary.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.xuwu.enchantmentlibrary.menu.EnchantmentFilter;
 import net.xuwu.enchantmentlibrary.menu.LibraryFee;
 import net.xuwu.enchantmentlibrary.network.LibraryNetwork;
 
@@ -10,16 +11,36 @@ public final class LibraryFeesConfig {
     private static final FeeSettings STORE;
     private static final FeeSettings WITHDRAW;
     private static final FeeSettings ENCHANT;
+    private static final ModConfigSpec.BooleanValue FILTER_BY_TARGET_ITEM;
+    private static final ModConfigSpec.EnumValue<EnchantmentFilter.ConflictBehavior> CONFLICTING_ENCHANTMENTS;
 
     static {
         var builder = new ModConfigSpec.Builder();
         STORE = defineFee(builder, "store");
         WITHDRAW = defineFee(builder, "withdraw");
         ENCHANT = defineFee(builder, "enchant");
+        builder.comment("Enchantment list filtering options when an equipment item is in the target slot.").push("filter");
+        FILTER_BY_TARGET_ITEM = builder.comment(
+                        "Show only enchantments compatible with the equipment or tool in the target slot.",
+                        "Plain books and empty slots always show all stored enchantments.")
+                .define("filter_by_target_item", true);
+        CONFLICTING_ENCHANTMENTS = builder.comment(
+                        "How to handle enchantments that conflict with already selected enchantments or enchantments on the target equipment.",
+                        "NONE: display normally. GREY_OUT: dim and disable conflicting rows. HIDE: hide conflicting rows.")
+                .defineEnum("conflicting_enchantments", EnchantmentFilter.ConflictBehavior.GREY_OUT);
+        builder.pop();
         SPEC = builder.build();
     }
 
     private LibraryFeesConfig() {}
+
+    public static boolean filterByTargetItem() {
+        return !SPEC.isLoaded() || FILTER_BY_TARGET_ITEM.get();
+    }
+
+    public static EnchantmentFilter.ConflictBehavior conflictingEnchantments() {
+        return SPEC.isLoaded() ? CONFLICTING_ENCHANTMENTS.get() : EnchantmentFilter.ConflictBehavior.GREY_OUT;
+    }
 
     public static LibraryFee feeFor(int action) {
         FeeSettings settings = switch (action) {
