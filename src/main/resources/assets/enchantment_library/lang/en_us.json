@@ -26,6 +26,8 @@
   "gui.enchantment_library.cost": "Point cost: %s",
   "gui.enchantment_library.empty": "No stored enchantments",
   "gui.enchantment_library.no_results": "No matching enchantments",
+  "gui.enchantment_library.no_compatible": "No compatible enchantments",
+  "gui.enchantment_library.conflict_help": "Conflicts with: %s",
   "gui.enchantment_library.store_help": "Extract all enchantments, including curses. The clean item is returned in the output slot.",
   "gui.enchantment_library.enchant_help": "Apply all checked enchantments at their individual slider levels. Conflicts or insufficient points cancel the entire operation; upgrades charge only the difference.",
   "gui.enchantment_library.withdraw_help": "Put ordinary books in the middle slot. All checked enchantments are written to one book, consuming one ordinary book and their point costs.",

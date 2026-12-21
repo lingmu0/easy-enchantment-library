@@ -68,3 +68,10 @@ tasks.register('feePaymentTest', JavaExec) {
     mainClass = 'net.xuwu.enchantmentlibrary.menu.FeePaymentTest'
 }
 tasks.named('check') { dependsOn 'feePaymentTest' }
+
+tasks.register('filterTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'net.xuwu.enchantmentlibrary.menu.EnchantmentFilterTest'
+}
+tasks.named('check') { dependsOn 'filterTest' }
